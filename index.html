@@ -375,20 +375,12 @@
             <button data-tab-target="ateranvandning">Återanvändning</button>
         </div>
     </header>
-    <section class="tab-panel" id="projektering-panel">
-        <p>Hantera projekteringsfasen, planering och dokumentation för masshantering och riktvärdesanalys.</p>
-    </section>
-    <section class="tab-panel" id="entreprenad-panel" style="display:none;">
-        <p>Entreprenadfliken samlar material för utförande, logistik och uppföljning vid bygg- eller rivningsprojekt.</p>
-    </section>
-    <section class="tab-panel" id="materialhantering-panel" style="display:none;">
-        <p>Materialhantering visar status och data för sortering, lager och återvinningsbara fraktioner.</p>
-    </section>
-    <section class="tab-panel" id="ateranvandning-panel" style="display:none;">
-        <p>Återanvändning fokuserar på återvinningsstrategi, kretsloppslösningar och avfallsminimering.</p>
-    </section>
-
-    <div class="main-content">
+    <section class="tab-window">
+        <div id="tab-description" class="tab-description">
+            <p>Hantera projekteringsfasen, planering och dokumentation för masshantering och riktvärdesanalys.</p>
+        </div>
+        <div class="tab-body">
+            <div class="main-content">
     <!-- VÄNSTER HALVA: Text, Input & Tabell -->
     <div class="left-pane">
         <h1>Masshantering & Riktvärdesanalys</h1>
@@ -440,7 +432,8 @@
         <div class="qr-label">Skanningsbar QR-kod med JSON från tabellens egna värden</div>
         <div id="json-output" class="json-preview"></div>
     </div>
-    </div>
+        </div>
+    </section>
 
     <script>
         function utf8ToBase64(bytes) {
