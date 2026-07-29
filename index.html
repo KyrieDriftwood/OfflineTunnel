@@ -4,19 +4,216 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masshantering & QR-generator</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-W3oQzxrHA9C5haC1RRFmA7oGFb02YdD9bv7W9XOvJH+2T3Mo6LfPVc9p3Q9aNn4o" crossorigin="anonymous">
     <style>
         * {
             box-sizing: border-box;
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f4f6f8;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #222;
             margin: 0;
             padding: 0;
-            height: 100vh;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .site-header {
+            background: #ffffff;
+            border-bottom: 1px solid #e1e4e8;
+            padding: 1rem 2rem;
+        }
+        .site-title {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: -0.03em;
+            color: #111;
+        }
+        .site-description {
+            margin: 0.25rem 0 0;
+            color: #586069;
+            font-size: 0.95rem;
+        }
+        .top-menu {
             display: flex;
-            overflow: hidden;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .top-menu button {
+            border: 1px solid #e1e4e8;
+            background: #fafbfc;
+            color: #24292f;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .top-menu button:hover,
+        .top-menu button.active {
+            background: #ffffff;
+            border-color: #0366d6;
+            color: #0366d6;
+        }
+        .main-content {
+            display: flex;
+            gap: 1rem;
+            padding: 1.5rem 2rem 2rem;
+        }
+        .tab-panel {
+            margin-bottom: 1rem;
+            background: #ffffff;
+            border: 1px solid #e1e4e8;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+        }
+        .tab-panel p {
+            margin: 0;
+            color: #333;
+        }
+        .left-pane {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid #e1e4e8;
+            border-radius: 10px;
+            min-height: calc(100vh - 180px);
+        }
+        .right-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            background: #ffffff;
+            padding: 2rem;
+            border: 1px solid #e1e4e8;
+            border-radius: 10px;
+            min-height: calc(100vh - 180px);
+        }
+        h1 {
+            font-size: 1.6rem;
+            margin-top: 0;
+            color: #111;
+        }
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        .input-group input {
+            width: calc(100% - 120px);
+            padding: 0.8rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        .input-group button {
+            width: 100px;
+            padding: 0.8rem 1rem;
+            background-color: #0366d6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .input-group button:hover {
+            background-color: #0356b6;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+        th, td {
+            border: 1px solid #e1e4e8;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f6f8fa;
+            color: #24292f;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #f6f8fa;
+        }
+        .user-input {
+            width: 100%;
+            padding: 0.55rem 0.65rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .json-preview {
+            margin-top: 1.25rem;
+            width: 100%;
+            max-width: 360px;
+            background: #f6f8fa;
+            border: 1px solid #e1e4e8;
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.85rem;
+            color: #24292f;
+            word-break: break-word;
+        }
+        #qrcode {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(36, 41, 47, 0.08);
+            width: 100%;
+            max-width: 420px;
+        }
+        #qrcode img,
+        #qrcode canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+        .qr-center-mark {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: #ffffff;
+            border: 2px solid #24292f;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #24292f;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .qr-label {
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            color: #57606a;
+            text-align: center;
+        }
+        .tab-pane {
+            display: none;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+        @media (max-width: 1100px) {
+            .main-content {
+                flex-direction: column;
+            }
+            .left-pane,
+            .right-pane {
+                min-height: auto;
+            }
         }
         /* Vänster kolumn (Innehåll & Tabell) */
         .left-pane {
@@ -151,43 +348,30 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
 </head>
 <body>
-    <div class="container-fluid bg-white border-bottom shadow-sm">
-        <div class="container d-flex align-items-center py-3">
-            <ul class="nav nav-tabs" id="mainTab" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="projektering-tab" data-bs-toggle="tab" data-bs-target="#projektering" type="button" role="tab" aria-controls="projektering" aria-selected="true">Projektering</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="entreprenad-tab" data-bs-toggle="tab" data-bs-target="#entreprenad" type="button" role="tab" aria-controls="entreprenad" aria-selected="false">Entreprenad</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="materialhantering-tab" data-bs-toggle="tab" data-bs-target="#materialhantering" type="button" role="tab" aria-controls="materialhantering" aria-selected="false">Materialhantering</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="ateranvandning-tab" data-bs-toggle="tab" data-bs-target="#ateranvandning" type="button" role="tab" aria-controls="ateranvandning" aria-selected="false">Återanvändning</button>
-                </li>
-            </ul>
+    <header class="site-header">
+        <h1 class="site-title">Masshantering & QR-generator</h1>
+        <p class="site-description">Ett lättviktigt Jekyll-inspirerat tema med menyflikar för projektstyrning och återanvändning.</p>
+        <div class="top-menu" role="tablist" aria-label="Huvudmeny">
+            <button class="active" data-tab-target="projektering">Projektering</button>
+            <button data-tab-target="entreprenad">Entreprenad</button>
+            <button data-tab-target="materialhantering">Materialhantering</button>
+            <button data-tab-target="ateranvandning">Återanvändning</button>
         </div>
-    </div>
-    <div class="container-fluid bg-light py-3">
-        <div class="container">
-            <div class="tab-content mb-4" id="mainTabContent">
-                <div class="tab-pane fade show active" id="projektering" role="tabpanel" aria-labelledby="projektering-tab">
-                    <p class="mb-0">Hantera projekteringsfasen, planering och dokumentation för masshantering och riktvärdesanalys.</p>
-                </div>
-                <div class="tab-pane fade" id="entreprenad" role="tabpanel" aria-labelledby="entreprenad-tab">
-                    <p class="mb-0">Entreprenadfliken samlar material för utförande, logistik och uppföljning vid bygg- eller rivningsprojekt.</p>
-                </div>
-                <div class="tab-pane fade" id="materialhantering" role="tabpanel" aria-labelledby="materialhantering-tab">
-                    <p class="mb-0">Materialhantering visar status och data för sortering, lager och återvinningsbara fraktioner.</p>
-                </div>
-                <div class="tab-pane fade" id="ateranvandning" role="tabpanel" aria-labelledby="ateranvandning-tab">
-                    <p class="mb-0">Återanvändning fokuserar på återvinningsstrategi, kretsloppslösningar och avfallsminimering.</p>
-                </div>
-            </div>
-        </div>
-    </div>
+    </header>
+    <section class="tab-panel" id="projektering-panel">
+        <p>Hantera projekteringsfasen, planering och dokumentation för masshantering och riktvärdesanalys.</p>
+    </section>
+    <section class="tab-panel" id="entreprenad-panel" style="display:none;">
+        <p>Entreprenadfliken samlar material för utförande, logistik och uppföljning vid bygg- eller rivningsprojekt.</p>
+    </section>
+    <section class="tab-panel" id="materialhantering-panel" style="display:none;">
+        <p>Materialhantering visar status och data för sortering, lager och återvinningsbara fraktioner.</p>
+    </section>
+    <section class="tab-panel" id="ateranvandning-panel" style="display:none;">
+        <p>Återanvändning fokuserar på återvinningsstrategi, kretsloppslösningar och avfallsminimering.</p>
+    </section>
 
+    <div class="main-content">
     <!-- VÄNSTER HALVA: Text, Input & Tabell -->
     <div class="left-pane">
         <h1>Masshantering & Riktvärdesanalys</h1>
@@ -294,7 +478,31 @@
             centerMark.style.fontSize = `${Math.round(overlaySize * 0.55)}px`;
         }
 
+        function setupTabs() {
+            const buttons = document.querySelectorAll('.top-menu button');
+            const panels = {
+                projektering: document.getElementById('projektering-panel'),
+                entreprenad: document.getElementById('entreprenad-panel'),
+                materialhantering: document.getElementById('materialhantering-panel'),
+                ateranvandning: document.getElementById('ateranvandning-panel')
+            };
+
+            buttons.forEach(button => {
+                button.addEventListener('click', () => {
+                    buttons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    Object.values(panels).forEach(panel => panel.style.display = 'none');
+                    const target = button.dataset.tabTarget;
+                    if (panels[target]) {
+                        panels[target].style.display = 'block';
+                    }
+                });
+            });
+        }
+
         window.onload = function() {
+            setupTabs();
             generateQR();
         };
 
@@ -302,6 +510,5 @@
             generateQR();
         };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-lZN37f0u7XvfAT+jLTvfiK5P1Fd7qM1oL9Zaq1lA5FP6r1dYB1Pi0I4wD3V1kgxG" crossorigin="anonymous"></script>
 </body>
 </html>
