@@ -128,6 +128,7 @@
     </style>
     <!-- QR-kodsbibliotek via CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
 </head>
 <body>
 
@@ -182,6 +183,15 @@
     </div>
 
     <script>
+        function utf8ToBase64(bytes) {
+            let binary = ''; 
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+            }
+            return window.btoa(binary);
+        }
+
         function generateQR() {
             const userInputs = Array.from(document.querySelectorAll('.user-input'));
             const qrContainer = document.getElementById('qrcode');
@@ -196,11 +206,15 @@
             const jsonString = JSON.stringify(jsonObject, null, 2);
             jsonOutput.textContent = jsonString;
 
+            const compressed = pako.gzip(jsonString);
+            const base64 = utf8ToBase64(compressed);
+            const qrText = base64;
+
             qrContainer.innerHTML = '';
             const qrSize = Math.min(window.innerWidth * 0.4, 380);
 
             new QRCode(qrContainer, {
-                text: jsonString,
+                text: qrText,
                 width: qrSize,
                 height: qrSize,
                 colorDark: '#000000',
