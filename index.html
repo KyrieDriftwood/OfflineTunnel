@@ -3,98 +3,194 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR-kodsgenerator</title>
+    <title>Masshantering & QR-generator</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
             display: flex;
+            overflow: hidden;
+        }
+        /* Vänster kolumn (Innehåll & Tabell) */
+        .left-pane {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: #ffffff;
+            border-right: 1px solid #ddd;
+        }
+        /* Höger kolumn (QR-kod som fyller ytan) */
+        .right-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
-            margin: 0;
-        }
-        .container {
-            background: #ffffff;
+            background: #fafafa;
             padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            text-align: center;
-            max-width: 400px;
-            width: 100%;
         }
         h1 {
-            font-size: 1.5rem;
+            font-size: 1.4rem;
+            margin-top: 0;
+            color: #222;
+        }
+        .input-group {
             margin-bottom: 1.5rem;
-            color: #333;
         }
         input {
-            width: 100%;
-            padding: 0.75rem;
+            width: calc(100% - 110px);
+            padding: 0.6rem;
             border: 1px solid #ccc;
-            border-radius: 6px;
-            box-sizing: border-box;
-            margin-bottom: 1rem;
-            font-size: 1rem;
+            border-radius: 4px;
+            font-size: 0.95rem;
         }
         button {
-            width: 100%;
-            padding: 0.75rem;
+            padding: 0.6rem 1rem;
             background-color: #0066cc;
             color: white;
             border: none;
-            border-radius: 6px;
-            font-size: 1rem;
+            border-radius: 4px;
             cursor: pointer;
             font-weight: bold;
+            font-size: 0.95rem;
         }
         button:hover {
             background-color: #0052a3;
         }
+        /* Tabell-styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 6px 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+        /* QR-kodscontainer */
         #qrcode {
-            margin-top: 1.5rem;
             display: flex;
             justify-content: center;
+            align-items: center;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        #qrcode img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+        .qr-label {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+            text-align: center;
         }
     </style>
-    <!-- Laddar in QR-kodsbiblioteket direkt via CDN -->
+    <!-- QR-kodsbibliotek via CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
-<div class="container">
-    <h1>QR-kodsgenerator</h1>
-    <input type="text" id="text-input" placeholder="Skriv in länk eller text här..." />
-    <button onclick="generateQR()">Skapa QR-kod</button>
-    <div id="qrcode"></div>
-</div>
+    <!-- VÄNSTER HALVA: Text, Input & Tabell -->
+    <div class="left-pane">
+        <h1>Masshantering & Riktvärdesanalys</h1>
+        <p style="color: #555; font-size: 0.9rem;">Skriv in text eller länk för att generera en dynamisk QR-kod på höger sida:</p>
+        
+        <div class="input-group">
+            <input type="text" id="text-input" value="https://kyriedriftwood.github.io/Masshantering/" placeholder="Skriv länk här..." />
+            <button onclick="generateQR()">Uppdatera</button>
+        </div>
 
-<script>
-    let qrcodeObj = null;
+        <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: #333;">Riktvärden för ämnen</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ämne</th>
+                    <th>Fastfashalter (mg/kg TS): Riktvärden för hälsoeffekter</th>
+                    <th>Fastfashalter (mg/kg TS): Indikativ nivå för laktest</th>
+                    <th>Lakbar halt vid L/S=10 (mg/kg TS): Riktvärden för lakning</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td><b>As</b></td><td>40</td><td>10</td><td>0,22</td></tr>
+                <tr><td><b>Ba</b></td><td></td><td>500</td><td>40</td></tr>
+                <tr><td><b>Cd</b></td><td>35</td><td>1</td><td>0,014</td></tr>
+                <tr><td><b>Co</b></td><td>400</td><td>100</td><td>0,32</td></tr>
+                <tr><td><b>Cr</b></td><td></td><td>120</td><td>2,7</td></tr>
+                <tr><td><b>Cu</b></td><td></td><td>100</td><td>0,8</td></tr>
+                <tr><td><b>Hg</b></td><td>0,5</td><td>0,5</td><td>0,02</td></tr>
+                <tr><td><b>Mo</b></td><td></td><td>40</td><td>1,3</td></tr>
+                <tr><td><b>Ni</b></td><td></td><td>100</td><td>1,1</td></tr>
+                <tr><td><b>Pb</b></td><td>80</td><td>50</td><td>0,3</td></tr>
+                <tr><td><b>Sb</b></td><td></td><td>12</td><td>0,13</td></tr>
+                <tr><td><b>Se</b></td><td></td><td>2</td><td>0,11</td></tr>
+                <tr><td><b>V</b></td><td></td><td>250</td><td>0,5</td></tr>
+                <tr><td><b>Zn</b></td><td></td><td>500</td><td>2,5</td></tr>
+                <tr><td><b>S</b></td><td></td><td></td><td></td></tr>
+            </tbody>
+        </table>
+    </div>
 
-    function generateQR() {
-        const text = document.getElementById("text-input").value;
-        const qrContainer = document.getElementById("qrcode");
+    <!-- HÖGER HALVA: Dynamisk QR-kod -->
+    <div class="right-pane">
+        <div id="qrcode"></div>
+        <div class="qr-label">Skanningsbar QR-kod för aktuell länk</div>
+    </div>
 
-        if (!text.trim()) {
-            alert("Vänligen skriv in någon text eller webbadress.");
-            return;
+    <script>
+        function generateQR() {
+            const text = document.getElementById("text-input").value;
+            const qrContainer = document.getElementById("qrcode");
+
+            if (!text.trim()) {
+                alert("Vänligen ange text eller länk.");
+                return;
+            }
+
+            qrContainer.innerHTML = "";
+
+            // Beräkna passande storlek baserat på skärmens höjd/bredd
+            let qrSize = Math.min(window.innerWidth * 0.4, 350);
+
+            new QRCode(qrContainer, {
+                text: text,
+                width: qrSize,
+                height: qrSize,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
         }
 
-        // Töm tidigare QR-kod om den finns
-        qrContainer.innerHTML = "";
+        // Generera QR-kod direkt när sidan laddas
+        window.onload = function() {
+            generateQR();
+        };
 
-        // Skapa ny QR-kod
-        qrcodeObj = new QRCode(qrContainer, {
-            text: text,
-            width: 200,
-            height: 200,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H
-        });
-    }
-</script>
+        // Uppdatera QR-koden automatiskt om fönstret ändrar storlek
+        window.onresize = function() {
+            generateQR();
+        };
+    </script>
 
 </body>
 </html>
