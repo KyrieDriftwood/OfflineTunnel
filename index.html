@@ -55,10 +55,27 @@
             border-color: #0366d6;
             color: #0366d6;
         }
+        .tab-window {
+            background: #ffffff;
+            border: 1px solid #e1e4e8;
+            border-radius: 12px;
+            margin: 1rem 2rem;
+            box-shadow: 0 10px 30px rgba(36,41,47,0.08);
+        }
+        .tab-description {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #e1e4e8;
+            background: #fbfdff;
+            color: #444d56;
+            font-size: 0.98rem;
+        }
+        .tab-body {
+            padding: 1.5rem;
+        }
         .main-content {
             display: flex;
             gap: 1rem;
-            padding: 1.5rem 2rem 2rem;
+            padding: 0;
         }
         .tab-panel {
             margin-bottom: 1rem;
@@ -481,25 +498,55 @@
 
         function setupTabs() {
             const buttons = document.querySelectorAll('.top-menu button');
-            const panels = {
-                projektering: document.getElementById('projektering-panel'),
-                entreprenad: document.getElementById('entreprenad-panel'),
-                materialhantering: document.getElementById('materialhantering-panel'),
-                ateranvandning: document.getElementById('ateranvandning-panel')
+            const descriptionEl = document.getElementById('tab-description');
+            const mainTitle = document.querySelector('.left-pane h1');
+            const introText = document.querySelector('.left-pane p');
+            const qrLabel = document.querySelector('.qr-label');
+
+            const tabMeta = {
+                projektering: {
+                    description: 'Hantera projekteringsfasen, planering och dokumentation för masshantering och riktvärdesanalys.',
+                    leftHeading: 'Masshantering & Riktvärdesanalys',
+                    leftIntro: 'Skriv in dina egna värden i tabellen nedan och klicka på Uppdatera för att skapa JSON och QR-kod.',
+                    qrLabel: 'Skanningsbar QR-kod med JSON från tabellens egna värden'
+                },
+                entreprenad: {
+                    description: 'Entreprenadfliken samlar material för utförande, logistik och uppföljning vid bygg- eller rivningsprojekt.',
+                    leftHeading: 'Entreprenad & Materiallogistik',
+                    leftIntro: 'Fyll i entreprenadspecifika värden och generera QR-kod för materialhantering.',
+                    qrLabel: 'QR-kod för entreprenaddata'
+                },
+                materialhantering: {
+                    description: 'Materialhantering visar status och data för sortering, lager och återvinningsbara fraktioner.',
+                    leftHeading: 'Materialhantering',
+                    leftIntro: 'Ange materialdata i tabellen för att analysera och dokumentera fraktioner.',
+                    qrLabel: 'QR-kod för materialhantering'
+                },
+                ateranvandning: {
+                    description: 'Återanvändning fokuserar på återvinningsstrategi, kretsloppslösningar och avfallsminimering.',
+                    leftHeading: 'Återanvändning & Kretslopp',
+                    leftIntro: 'Fyll i återanvändningsvärden och generera QR-kod för cirkulära flöden.',
+                    qrLabel: 'QR-kod för återanvändning'
+                }
+            };
+
+            const setActiveTab = (target) => {
+                const meta = tabMeta[target] || tabMeta.projektering;
+                descriptionEl.innerHTML = `<p>${meta.description}</p>`;
+                mainTitle.textContent = meta.leftHeading;
+                introText.textContent = meta.leftIntro;
+                qrLabel.textContent = meta.qrLabel;
             };
 
             buttons.forEach(button => {
                 button.addEventListener('click', () => {
                     buttons.forEach(btn => btn.classList.remove('active'));
                     button.classList.add('active');
-
-                    Object.values(panels).forEach(panel => panel.style.display = 'none');
-                    const target = button.dataset.tabTarget;
-                    if (panels[target]) {
-                        panels[target].style.display = 'block';
-                    }
+                    setActiveTab(button.dataset.tabTarget);
                 });
             });
+
+            setActiveTab('projektering');
         }
 
         window.onload = function() {
