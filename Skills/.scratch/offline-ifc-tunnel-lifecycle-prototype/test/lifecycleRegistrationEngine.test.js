@@ -144,6 +144,28 @@ test("invalid text position keeps the last valid core point", () => {
   assert.deepEqual(stored?.corePoint, { station: 20, offset: 2 });
 });
 
+test("no-op text update keeps existing position and returns warning", () => {
+  const engine = new LifecycleRegistrationEngine();
+
+  engine.initializeFromMaster({
+    masterIfcContent: "ISO-10303-21;...",
+    masterIdentity: "master-001",
+  });
+  engine.beginPhaseWrite("Injektering");
+
+  const record = engine.registerFromText({
+    phase: "Injektering",
+    textPosition: "20+000, 2.000",
+  });
+
+  const result = engine.updatePositionFromText(record.id, "20+000, 2.000");
+  const stored = engine.getRecord(record.id);
+
+  assert.equal(result.accepted, false);
+  assert.equal(result.reason, "no-change");
+  assert.deepEqual(stored?.corePoint, { station: 20, offset: 2 });
+});
+
 test("delete position requires confirmation and then enters replacement mode", () => {
   const engine = new LifecycleRegistrationEngine();
 

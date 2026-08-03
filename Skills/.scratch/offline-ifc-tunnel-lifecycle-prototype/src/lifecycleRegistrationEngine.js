@@ -159,6 +159,18 @@ export class LifecycleRegistrationEngine {
       };
     }
 
+    const isNoOp =
+      record.corePoint !== null
+      && record.corePoint.station === parsed.station
+      && record.corePoint.offset === parsed.offset;
+    if (isNoOp) {
+      return {
+        accepted: false,
+        reason: "no-change",
+        record: this.#cloneRecord(record),
+      };
+    }
+
     record.corePoint = parsed;
     record.textPosition = this.#formatTextPosition(parsed);
     record.isDirty = true;
