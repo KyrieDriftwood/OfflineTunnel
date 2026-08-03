@@ -1,0 +1,11 @@
+{
+  "name": "offline-ifc-tunnel-lifecycle-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "node --check src/lifecycleRegistrationEngine.js",
+    "test": "node --test test/**/*.test.js",
+    "test:engine": "node --test test/lifecycleRegistrationEngine.test.js"
+  }
+}
